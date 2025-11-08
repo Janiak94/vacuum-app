@@ -1,0 +1,27 @@
+[project]
+name = "vacuum"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Jens Nilsson", email = "jenszza@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "textual>=6.5.0",
+    "textual-dev>=1.8.0",
+    "textual[syntax]>=6.5.0",
+]
+
+[project.scripts]
+app = "vacuum.app:main"
+
+[build-system]
+requires = ["uv_build>=0.8.19,<0.9.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "textual-dev>=1.8.0",
+    "textual[syntax]>=6.5.0",
+]
