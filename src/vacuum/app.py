@@ -13,9 +13,6 @@ if TYPE_CHECKING:
 
 
 class VacuumApp(App):
-    """A Textual app to manage stopwatches."""
-
-    # BINDINGS = [("d", "toggle_dark", "Toggle dark mode")]
     BINDINGS = [
         Binding("d", "delete_dir", "Delete selected directory"),
         Binding("q", "quit", "Quit"),
@@ -38,12 +35,6 @@ class VacuumApp(App):
         yield DirTable()
         yield Footer()
 
-    def action_toggle_dark(self) -> None:
-        """An action to toggle dark mode."""
-        self.theme = (
-            "textual-dark" if self.theme == "textual-light" else "textual-light"
-        )
-
     def update_display(self):
         """Update the displayed data."""
         self.data_table.rows
@@ -59,6 +50,7 @@ class VacuumApp(App):
         )
         self.data_table.remove_row(key)
         self.deleted.add(key)
+        self.notify(f"Deleted [b]{key.value}[/b]")
 
 
 def main():
