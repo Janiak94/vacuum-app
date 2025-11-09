@@ -3,8 +3,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from vacuum.utils import get_dir_size
-
 
 def is_target_dir(path: Path):
     return path.name in [".venv", "venv", "node_modules"]
@@ -12,6 +10,11 @@ def is_target_dir(path: Path):
 
 def get_subdirs(path: Path):
     return [p for p in path.iterdir() if p.is_dir()]
+
+
+def get_dir_size(dir: Path):
+    items = dir.rglob("*")
+    return sum(item.stat(follow_symlinks=False).st_size for item in items)
 
 
 @dataclass

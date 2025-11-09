@@ -33,6 +33,10 @@ class PathCell(Text):
     def shorten(path: Path):
         return textwrap.shorten(str(path), 100, placeholder="...")
 
+    @property
+    def path(self):
+        return self._path
+
 
 class DirTable(DataTable):
     BINDINGS = [

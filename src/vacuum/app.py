@@ -1,3 +1,5 @@
+import asyncio
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -10,6 +12,10 @@ from vacuum.widgets import DirTable
 
 if TYPE_CHECKING:
     from vacuum.searcher import DirEntry
+
+
+async def delete_dir(path: Path):
+    await asyncio.to_thread(shutil.rmtree, path)
 
 
 class VacuumApp(App):
@@ -47,12 +53,40 @@ class VacuumApp(App):
         """Update the displayed data."""
         self.data_table.sort_rows()
 
+    def _delete_dir(self, path: Path):
+        self.notify(f"Deleting [b]{path}[/b]")
+        try:
+            self.run_worker(delete_dir(path))
+        except Exception as e:
+            self.notify(
+                f"Failed to delete [b]{path}[/b]: {e}", severity="error", title="Error"
+            )
+            return
+        self.notify(f"Deleted [b]{path}[/b]", title="Success")
+
     async def action_delete_dir(self):
         key, _ = self.data_table.coordinate_to_cell_key(
             self.data_table.cursor_coordinate
         )
-        self.data_table.remove_row(key)
-        self.notify(f"Deleted [b]{key.value}[/b]")
+        row = self.data_table.get_row(key)
+        path = row[0].path
+        self.notify(f"Deleting [b]{path}[/b]")
+
+        # Run in worker to not block the rest of the app and the first notify.
+        async def task_delete():
+            try:
+                await delete_dir(path)
+            except Exception as e:
+                self.notify(
+                    f"Failed to delete [b]{path}[/b]: {e}",
+                    severity="error",
+                    title="Error",
+                )
+                return
+            self.data_table.remove_row(key)
+            self.notify(f"Deleted [b]{path}[/b]", title="Success")
+
+        self.run_worker(task_delete())
 
 
 def main():
