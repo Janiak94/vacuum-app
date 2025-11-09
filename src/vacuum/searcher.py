@@ -7,12 +7,12 @@ from vacuum.utils import get_dir_size
 
 @dataclass
 class DirEntry:
-    path: str
+    path: Path
     size: int
 
     @classmethod
     def from_path(cls, path: Path):
-        return cls(path=str(path), size=get_dir_size(path))
+        return cls(path=path, size=get_dir_size(path))
 
 
 class DirSearch:
