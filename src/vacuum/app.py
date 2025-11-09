@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import click
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.widgets import Footer, Header
@@ -89,8 +90,13 @@ class VacuumApp(App):
         self.run_worker(task_delete())
 
 
-def main():
-    searcher = DirSearchAsync(Path.home() / "git")
+@click.command()
+@click.argument("root-dir", default=Path(), metavar="ROOT_DIR")
+def main(root_dir: Path):
+    """Search for module/package directories
+
+    ROOT_DIR: Root directory to search under"""
+    searcher = DirSearchAsync(root_dir)
     app = VacuumApp(searcher)
     app.run()
 
