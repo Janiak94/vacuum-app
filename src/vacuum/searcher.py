@@ -1,8 +1,17 @@
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
 from vacuum.utils import get_dir_size
+
+
+def is_target_dir(path: Path):
+    return path.name in [".venv", "venv", "node_modules"]
+
+
+def get_subdirs(path: Path):
+    return [p for p in path.iterdir() if p.is_dir()]
 
 
 @dataclass
@@ -37,3 +46,27 @@ class DirSearch:
             for dir in dirs:
                 if dir in [".venv", "venv", "node_modules"]:
                     self.dirs.append(DirEntry.from_path(root / dir))
+
+
+class DirSearchAsync:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.executor = ThreadPoolExecutor()
+
+    async def __aiter__(self):
+        loop = asyncio.get_running_loop()
+        dirs_to_search = [self.root]
+
+        while dirs_to_search:
+            root = dirs_to_search.pop()
+
+            if is_target_dir(root):
+                size = await loop.run_in_executor(self.executor, get_dir_size, root)
+                yield DirEntry(root, size)
+            else:
+                subdirs = await loop.run_in_executor(self.executor, get_subdirs, root)
+                dirs_to_search.extend(subdirs)
+        await self.close()
+
+    async def close(self):
+        self.executor.shutdown(wait=True)

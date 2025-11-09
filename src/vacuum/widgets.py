@@ -47,10 +47,15 @@ class DirTable(DataTable):
 
     def add_entry(self, path: Path, size: int, key: str):
         self.add_row(*(PathCell(path), SizeCell(size)), key=key)
-        # self.data_table.sort(key=lambda row: parse_size(row[1]), reverse=True)
 
     def sort_rows(self):
+        # Get row key before sort.
+        key, _ = self.coordinate_to_cell_key(self.cursor_coordinate)
+
         def _sort(row):
             return row[1].size
 
         self.sort(key=_sort, reverse=True)
+
+        row = self.get_row_index(key)
+        self.move_cursor(row=row, animate=True)
